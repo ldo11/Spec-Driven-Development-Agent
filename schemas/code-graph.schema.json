@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SDD AST Code Graph",
+  "type": "object",
+  "required": ["schemaVersion", "generatedFrom", "nodes"],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "type": "string", "const": "1.0" },
+    "generatedFrom": { "type": "string", "enum": ["design", "typescript-ast"] },
+    "nodes": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/codeNode" }
+    }
+  },
+  "$defs": {
+    "codeNode": {
+      "type": "object",
+      "required": ["file", "layer", "exports", "imports"],
+      "additionalProperties": false,
+      "properties": {
+        "file": { "type": "string", "minLength": 3 },
+        "layer": { "type": "string", "minLength": 2 },
+        "componentId": { "type": "string", "pattern": "^COMP-[0-9]{3,}$" },
+        "exports": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "imports": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  }
+}

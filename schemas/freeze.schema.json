@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SDD Gate (a) Requirement Freeze Manifest",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "frozenAt",
+    "requirementsSha256",
+    "requirementIds",
+    "approvedBy",
+    "changeHistory"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "type": "string", "const": "1.0" },
+    "frozenAt": { "type": "string", "minLength": 10 },
+    "requirementsSha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "requirementIds": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^REQ-[0-9]{3,}$" }
+    },
+    "approvedBy": { "type": "string", "minLength": 2 },
+    "changeHistory": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/changeEntry" }
+    }
+  },
+  "$defs": {
+    "changeEntry": {
+      "type": "object",
+      "required": ["timestamp", "summary", "impactedReqIds", "previousSha256", "newSha256"],
+      "additionalProperties": false,
+      "properties": {
+        "timestamp": { "type": "string", "minLength": 10 },
+        "summary": { "type": "string", "minLength": 3 },
+        "impactedReqIds": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^REQ-[0-9]{3,}$" }
+        },
+        "previousSha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "newSha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+      }
+    }
+  }
+}

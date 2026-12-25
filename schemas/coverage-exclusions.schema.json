@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SDD Phase 5 Reviewed Coverage Exclusions",
+  "type": "object",
+  "required": ["schemaVersion", "exclusions"],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "type": "string", "const": "1.0" },
+    "exclusions": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/exclusion" }
+    }
+  },
+  "$defs": {
+    "exclusion": {
+      "type": "object",
+      "required": ["file", "category", "reason", "approvedBy"],
+      "additionalProperties": false,
+      "properties": {
+        "file": { "type": "string", "minLength": 3 },
+        "category": { "type": "string", "enum": ["generated", "entrypoint"] },
+        "reason": { "type": "string", "minLength": 5 },
+        "approvedBy": { "type": "string", "minLength": 2 }
+      }
+    }
+  }
+}

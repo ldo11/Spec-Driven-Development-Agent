@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SDD Phase 3 Database Design",
+  "type": "object",
+  "required": ["schemaVersion", "dialect", "tables", "migrations"],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "type": "string", "const": "1.0" },
+    "dialect": { "type": "string", "enum": ["postgresql", "sqlite", "mysql", "none"] },
+    "tables": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/table" }
+    },
+    "migrations": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/migration" }
+    }
+  },
+  "$defs": {
+    "table": {
+      "type": "object",
+      "required": ["name", "primaryKey", "columns", "indexes", "reqIds"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string", "minLength": 2 },
+        "primaryKey": { "type": "string", "minLength": 1 },
+        "columns": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/column" }
+        },
+        "indexes": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 2 }
+        },
+        "reqIds": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^REQ-[0-9]{3,}$" }
+        }
+      }
+    },
+    "column": {
+      "type": "object",
+      "required": ["name", "type", "nullable"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "type": { "type": "string", "minLength": 2 },
+        "nullable": { "type": "boolean" },
+        "references": { "type": "string", "minLength": 3 }
+      }
+    },
+    "migration": {
+      "type": "object",
+      "required": ["id", "description", "sql", "destructive"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "minLength": 3 },
+        "description": { "type": "string", "minLength": 3 },
+        "sql": { "type": "string", "minLength": 5 },
+        "destructive": { "type": "boolean" }
+      }
+    }
+  }
+}

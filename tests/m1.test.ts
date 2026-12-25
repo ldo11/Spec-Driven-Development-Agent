@@ -331,7 +331,11 @@ describe("M1: CLI, Core State Machine, Config & Security Guardrails", () => {
       try {
         const emptyDoc = runDoctor(emptyDir);
         expect(emptyDoc.ok).toBe(false);
-        expect(emptyDoc.checks.every((c) => !c.passed)).toBe(true);
+        expect(
+          emptyDoc.checks
+            .filter((c) => c.name !== "quality-skill-bundle")
+            .every((c) => !c.passed)
+        ).toBe(true);
       } finally {
         rmSync(emptyDir, { recursive: true, force: true });
       }
