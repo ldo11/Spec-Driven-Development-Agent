@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Typecheck, Build & 100% Coverage
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Set up Python 3.12 (for Quality-app-skill bridge)
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run typecheck, build, and 100% line+branch coverage
+        run: npm run ci
+
+      - name: Smoke test compiled CLI entrypoint
+        run: |
+          node ./dist/cliEntry.js --version
+          TMP_WS="$(mktemp -d)"
+          node ./dist/cliEntry.js init --root "$TMP_WS" --project "CI Smoke Project"
+          node ./dist/cliEntry.js status --root "$TMP_WS"
+          node ./dist/cliEntry.js doctor --root "$TMP_WS"
