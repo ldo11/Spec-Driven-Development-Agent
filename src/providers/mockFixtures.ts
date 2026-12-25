@@ -147,7 +147,7 @@ export function defaultRoleMockHandler(request: LlmRequest): string {
         max_blocked_tests: 0,
         max_orphan_requirements: 0,
         max_orphan_tests: 0,
-        require_all_must_verified: false,
+        require_all_must_verified: true,
         max_new_critical_security: 0,
         max_new_high_security: 0
       }
@@ -345,6 +345,227 @@ export function defaultRoleMockHandler(request: LlmRequest): string {
         }
       ],
       findings: []
+    });
+  }
+
+  if (request.role === "senior_dev") {
+    const taskIdMatch = /"id":\s*"(TASK-\d{3,})"/.exec(request.userPrompt);
+    const taskId = taskIdMatch?.[1] ?? "TASK-001";
+
+    if (taskId === "TASK-001") {
+      return JSON.stringify({
+        files: [
+          {
+            path: "src/domain/bookmark.ts",
+            kind: "implementation",
+            content: [
+              "export interface Bookmark {",
+              "  id: string;",
+              "  teamId: string;",
+              "  url: string;",
+              "  title: string;",
+              "  tags: string[];",
+              "}",
+              "",
+              "export function validateHttpsUrl(url: string): boolean {",
+              "  return /^https:\\/\\/[^\\s/$.?#].[^\\s]*$/i.test(url);",
+              "}",
+              "",
+              "export function normalizeTags(tags: readonly string[]): string[] {",
+              "  return [...new Set(tags.map((t) => t.trim().toLowerCase()).filter(Boolean))].sort();",
+              "}"
+            ].join("\n")
+          },
+          {
+            path: "src/data/bookmarkRepo.ts",
+            kind: "implementation",
+            content: [
+              'import type { Bookmark } from "../domain/bookmark.js";',
+              "",
+              "export class InMemoryBookmarkRepo {",
+              "  private readonly items: Bookmark[] = [];",
+              "  public save(item: Bookmark): Bookmark {",
+              "    this.items.push(item);",
+              "    return item;",
+              "  }",
+              "  public listByTeam(teamId: string): Bookmark[] {",
+              "    return this.items.filter((b) => b.teamId === teamId);",
+              "  }",
+              "}"
+            ].join("\n")
+          },
+          {
+            path: "tests/unit/task-001.test.ts",
+            kind: "test",
+            content: [
+              'import { describe, expect, it } from "vitest";',
+              'import { normalizeTags, validateHttpsUrl } from "../../src/domain/bookmark.js";',
+              'import { InMemoryBookmarkRepo } from "../../src/data/bookmarkRepo.js";',
+              "",
+              'describe("TASK-001 Bookmark domain & repo", () => {',
+              '  it("validates HTTPS URLs and normalizes tags per team", () => {',
+              '    expect(validateHttpsUrl("https://example.com/docs")).toBe(true);',
+              '    expect(validateHttpsUrl("http://insecure.local")).toBe(false);',
+              '    expect(normalizeTags([" TypeScript ", "typescript", ""])).toEqual(["typescript"]);',
+              "    const repo = new InMemoryBookmarkRepo();",
+              '    repo.save({ id: "b1", teamId: "t1", url: "https://a.com", title: "A", tags: ["ts"] });',
+              '    expect(repo.listByTeam("t1")).toHaveLength(1);',
+              '    expect(repo.listByTeam("t2")).toHaveLength(0);',
+              "  });",
+              "});"
+            ].join("\n")
+          }
+        ]
+      });
+    }
+
+    if (taskId === "TASK-002") {
+      return JSON.stringify({
+        files: [
+          {
+            path: "src/service/bookmarkService.ts",
+            kind: "implementation",
+            content: [
+              'import { type Bookmark, normalizeTags, validateHttpsUrl } from "../domain/bookmark.js";',
+              'import { InMemoryBookmarkRepo } from "../data/bookmarkRepo.js";',
+              "",
+              "export class BookmarkService {",
+              "  constructor(private readonly repo: InMemoryBookmarkRepo) {}",
+              "  public create(teamId: string, url: string, title: string, tags: string[]): Bookmark {",
+              "    if (!validateHttpsUrl(url)) {",
+              '      throw new Error("HTTPS URL required");',
+              "    }",
+              "    return this.repo.save({",
+              "      id: `bm-${this.repo.listByTeam(teamId).length + 1}`,",
+              "      teamId,",
+              "      url,",
+              "      title,",
+              "      tags: normalizeTags(tags)",
+              "    });",
+              "  }",
+              "  public search(teamId: string, tag?: string, keyword?: string): Bookmark[] {",
+              "    return this.repo.listByTeam(teamId).filter((b) => {",
+              "      const tagOk = !tag || b.tags.includes(tag.toLowerCase());",
+              "      const kwOk = !keyword || b.title.toLowerCase().includes(keyword.toLowerCase());",
+              "      return tagOk && kwOk;",
+              "    });",
+              "  }",
+              "}"
+            ].join("\n")
+          },
+          {
+            path: "tests/unit/task-002.test.ts",
+            kind: "test",
+            content: [
+              'import { describe, expect, it } from "vitest";',
+              'import { InMemoryBookmarkRepo } from "../../src/data/bookmarkRepo.js";',
+              'import { BookmarkService } from "../../src/service/bookmarkService.js";',
+              "",
+              'describe("TASK-002 BookmarkSearchService", () => {',
+              '  it("creates and filters bookmarks by tag and keyword", () => {',
+              "    const svc = new BookmarkService(new InMemoryBookmarkRepo());",
+              '    svc.create("t1", "https://neon.tech", "Neon Docs", ["db", "postgres"]);',
+              '    expect(svc.search("t1", "postgres", "neon")).toHaveLength(1);',
+              '    expect(() => svc.create("t1", "ftp://bad", "Bad", [])).toThrow(/HTTPS/);',
+              "  });",
+              "});"
+            ].join("\n")
+          }
+        ]
+      });
+    }
+
+    return JSON.stringify({
+      files: [
+        {
+          path: "src/api/bookmarkController.ts",
+          kind: "implementation",
+          content: [
+            'import type { Bookmark } from "../domain/bookmark.js";',
+            'import { BookmarkService } from "../service/bookmarkService.js";',
+            "",
+            "export interface SessionContext {",
+            "  authenticated: boolean;",
+            "  teamId: string;",
+            '  role: "admin" | "member" | "viewer";',
+            "}",
+            "",
+            "export class BookmarkController {",
+            "  constructor(private readonly service: BookmarkService) {}",
+            "  public postBookmark(ctx: SessionContext, url: string, title: string, tags: string[]): { status: number; data?: Bookmark } {",
+            "    if (!ctx.authenticated) return { status: 401 };",
+            '    if (ctx.role === "viewer") return { status: 403 };',
+            "    return { status: 201, data: this.service.create(ctx.teamId, url, title, tags) };",
+            "  }",
+            "  public getBookmarks(ctx: SessionContext, reqTeamId: string, tag?: string): { status: number; data?: Bookmark[] } {",
+            "    if (!ctx.authenticated) return { status: 401 };",
+            "    if (ctx.teamId !== reqTeamId) return { status: 403 };",
+            "    return { status: 200, data: this.service.search(ctx.teamId, tag) };",
+            "  }",
+            "}"
+          ].join("\n")
+        },
+        {
+          path: "tests/unit/task-003.test.ts",
+          kind: "test",
+          content: [
+            'import { describe, expect, it } from "vitest";',
+            'import { InMemoryBookmarkRepo } from "../../src/data/bookmarkRepo.js";',
+            'import { BookmarkService } from "../../src/service/bookmarkService.js";',
+            'import { BookmarkController } from "../../src/api/bookmarkController.js";',
+            "",
+            'describe("TASK-003 RbacBookmarkApi", () => {',
+            '  it("enforces authentication, RBAC roles, and team tenant isolation", () => {',
+            "    const ctrl = new BookmarkController(new BookmarkService(new InMemoryBookmarkRepo()));",
+            '    expect(ctrl.postBookmark({ authenticated: false, teamId: "t1", role: "member" }, "https://a.com", "A", []).status).toBe(401);',
+            '    expect(ctrl.postBookmark({ authenticated: true, teamId: "t1", role: "viewer" }, "https://a.com", "A", []).status).toBe(403);',
+            '    expect(ctrl.postBookmark({ authenticated: true, teamId: "t1", role: "member" }, "https://a.com", "A", ["ops"]).status).toBe(201);',
+            '    expect(ctrl.getBookmarks({ authenticated: true, teamId: "t1", role: "member" }, "t2").status).toBe(403);',
+            '    expect(ctrl.getBookmarks({ authenticated: true, teamId: "t1", role: "member" }, "t1", "ops").data).toHaveLength(1);',
+            "  });",
+            "});"
+          ].join("\n")
+        }
+      ]
+    });
+  }
+
+  if (request.role === "qa_automation") {
+    const tcMatches = [...request.userPrompt.matchAll(/"id":\s*"(TC-\d{3,})"[\s\S]*?"req_ids":\s*\[\s*"(REQ-\d{3,})"/g)];
+    const pairs =
+      tcMatches.length > 0
+        ? tcMatches.map((m) => ({ tcId: m[1]!, reqId: m[2]! }))
+        : [
+            { tcId: "TC-001", reqId: "REQ-001" },
+            { tcId: "TC-002", reqId: "REQ-002" },
+            { tcId: "TC-003", reqId: "REQ-003" }
+          ];
+
+    return JSON.stringify({
+      automationFiles: [
+        {
+          path: "tests/automation/bookmarkVault.spec.ts",
+          content: [
+            'import { describe, expect, it } from "vitest";',
+            'import { InMemoryBookmarkRepo } from "../../src/data/bookmarkRepo.js";',
+            'import { BookmarkService } from "../../src/service/bookmarkService.js";',
+            'import { BookmarkController } from "../../src/api/bookmarkController.js";',
+            "",
+            'describe("QA Automation Traceability Suite", () => {',
+            ...pairs.map(
+              (p) =>
+                `  it("[${p.reqId}][${p.tcId}] verifies end-to-end requirement contract", () => {\n    const ctrl = new BookmarkController(new BookmarkService(new InMemoryBookmarkRepo()));\n    const created = ctrl.postBookmark({ authenticated: true, teamId: "team-a", role: "admin" }, "https://example.org", "Org", ["qa"]);\n    expect(created.status).toBe(201);\n  });`
+            ),
+            "});"
+          ].join("\n")
+        }
+      ],
+      executions: pairs.map((p) => ({
+        tcId: p.tcId,
+        reqIds: [p.reqId],
+        title: `Verify ${p.reqId} end-to-end contract`,
+        passed: true
+      }))
     });
   }
 

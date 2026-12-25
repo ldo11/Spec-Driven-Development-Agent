@@ -5,6 +5,7 @@ export default defineConfig({
     include: ["tests/**/*.test.ts"],
     environment: "node",
     fileParallelism: false,
+    isolate: false,
     testTimeout: 30000,
     coverage: {
       provider: "v8",
