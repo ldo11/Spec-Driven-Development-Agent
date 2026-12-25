@@ -1,0 +1,78 @@
+{
+  "schema_version": "1.1",
+  "project": "Team Bookmark Vault",
+  "requirements": [
+    {
+      "id": "REQ-001",
+      "title": "Create and tag team bookmarks",
+      "type": "functional",
+      "description": "Authenticated team members can save valid HTTPS URLs with titles and normalized tags.",
+      "status": "approved",
+      "priority": "Must",
+      "acceptance_criteria": [
+        {
+          "given": "an authenticated team member",
+          "when": "they submit a valid HTTPS URL and tags",
+          "then": "the bookmark is persisted and returned with HTTP 201"
+        }
+      ],
+      "owner": "Product Owner",
+      "source": "Intake UC-001",
+      "version": 1,
+      "tags": [
+        "bookmarks",
+        "core"
+      ]
+    },
+    {
+      "id": "REQ-002",
+      "title": "Search and filter bookmarks by tag",
+      "type": "functional",
+      "description": "Team members can filter and search saved bookmarks by tag and title keyword.",
+      "status": "approved",
+      "priority": "Must",
+      "depends_on": [
+        "REQ-001"
+      ],
+      "acceptance_criteria": [
+        {
+          "given": "saved bookmarks with tags exist",
+          "when": "the member filters by a tag",
+          "then": "only matching team bookmarks are returned"
+        }
+      ],
+      "owner": "Product Owner",
+      "source": "Intake UC-001",
+      "version": 1,
+      "tags": [
+        "search"
+      ]
+    },
+    {
+      "id": "REQ-003",
+      "title": "Enforce RBAC and tenant isolation",
+      "type": "nfr",
+      "nfr_category": "security",
+      "description": "All bookmark endpoints enforce session authentication, RBAC roles, and team isolation.",
+      "status": "approved",
+      "priority": "Must",
+      "depends_on": [
+        "REQ-001"
+      ],
+      "acceptance_criteria": [
+        {
+          "given": "an unauthenticated or cross-team request",
+          "when": "any bookmark endpoint is called",
+          "then": "access is denied with HTTP 401 or 403"
+        }
+      ],
+      "owner": "Product Owner",
+      "source": "Intake UC-002",
+      "version": 1,
+      "tags": [
+        "security",
+        "rbac"
+      ]
+    }
+  ]
+}

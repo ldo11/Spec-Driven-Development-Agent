@@ -35,11 +35,22 @@ const MESSAGES = {
     helpText: [
       "Usage: sdd <command> [options]",
       "Commands:",
-      "  init [--project <name>] [--lang en|vi] [--root <dir>]   Initialize .spec/ and quality/",
-      "  status [--lang en|vi] [--root <dir>]                    Show phase & gate status",
-      "  doctor [--lang en|vi] [--root <dir>]                    Verify .spec/ state & drift checks",
-      "  gate approve <a|b|c|d> [--by <actor>] [--note <text>]   Approve a human gate",
-      "  help                                                    Show usage information"
+      "  init [--project <name>] [--lang en|vi] [--pr-strategy per-milestone|per-task]",
+      "  intake --idea <text> [--answers '<json>']     Phase 1: Intake & Clarification",
+      "  po                                            Phase 2: Product Owner Requirements",
+      "  freeze [--by <actor>] [--note <text>]         Gate (a): Freeze requirements SHA-256",
+      "  change --req <REQ-ID> --summary <text>        Post-freeze requirement change & impact",
+      "  design [--allow-destructive-migration]        Phase 3: Architect & DBA Design + DAG",
+      "  qa-review                                     Phase 4: Isolated Senior QA Review",
+      "  implement [--commit]                          Phase 5: Senior Dev + 100% Diff Coverage",
+      "  qa-auto                                       Phase 6: QA Automation & Traceability HTML",
+      "  release [--staging-url <url>]                 Phase 7: Release Manager & CI Templates",
+      "  e2e                                           Phase 8: QA Deployed Staging E2E",
+      "  gate approve <a|b|c|d> [--by <actor>]         Approve a human gate",
+      "  demo [--out <dir>] [--lang en|vi]             Run 8-phase Team Bookmark Vault demo",
+      "  eval [--smoke]                                Run 7-scenario offline eval (or live smoke)",
+      "  vendor check [--remote]                       Verify Quality-app-skill bundle integrity",
+      "  status | doctor | help | --version            Workspace inspection & diagnostics"
     ].join("\n")
   },
   vi: {
@@ -53,11 +64,22 @@ const MESSAGES = {
     helpText: [
       "Cách dùng: sdd <lệnh> [tùy chọn]",
       "Các lệnh:",
-      "  init [--project <tên>] [--lang en|vi] [--root <thư_mục>] Khởi tạo .spec/ và quality/",
-      "  status [--lang en|vi] [--root <thư_mục>]                 Xem trạng thái giai đoạn & cổng",
-      "  doctor [--lang en|vi] [--root <thư_mục>]                 Kiểm tra tính toàn vẹn .spec/",
-      "  gate approve <a|b|c|d> [--by <người>] [--note <ghi_chú>] Phê duyệt cổng kiểm soát",
-      "  help                                                     Hiển thị hướng dẫn"
+      "  init [--project <tên>] [--lang en|vi] [--pr-strategy per-milestone|per-task]",
+      "  intake --idea <mô_tả> [--answers '<json>']    Phase 1: Tiếp nhận & làm rõ yêu cầu",
+      "  po                                            Phase 2: Product Owner chuẩn hóa REQ",
+      "  freeze [--by <người>] [--note <ghi_chú>]      Gate (a): Đóng băng yêu cầu SHA-256",
+      "  change --req <REQ-ID> --summary <tóm_tắt>     Quản lý thay đổi & phân tích tác động",
+      "  design [--allow-destructive-migration]        Phase 3: Thiết kế kiến trúc, DB & DAG",
+      "  qa-review                                     Phase 4: Senior QA rà soát độc lập",
+      "  implement [--commit]                          Phase 5: Senior Dev + 100% Diff Coverage",
+      "  qa-auto                                       Phase 6: QA Tự động & Ma trận truy vết",
+      "  release [--staging-url <url>]                 Phase 7: Release Manager & mẫu CI/CD",
+      "  e2e                                           Phase 8: QA Kiểm thử E2E trên staging",
+      "  gate approve <a|b|c|d> [--by <người>]         Phê duyệt cổng kiểm soát con người",
+      "  demo [--out <thư_mục>] [--lang en|vi]         Chạy demo 8 giai đoạn Team Bookmark Vault",
+      "  eval [--smoke]                                Chạy 7 kịch bản kiểm định (hoặc smoke thật)",
+      "  vendor check [--remote]                       Kiểm tra tính toàn vẹn Quality-app-skill",
+      "  status | doctor | help | --version            Trạng thái & chẩn đoán không gian làm việc"
     ].join("\n")
   }
 } as const;

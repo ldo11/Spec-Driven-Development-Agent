@@ -1,0 +1,51 @@
+{
+  "schemaVersion": "1.0",
+  "generatedFrom": "typescript-ast",
+  "nodes": [
+    {
+      "file": "src/api/bookmarkController.ts",
+      "layer": "api",
+      "exports": [
+        "BookmarkController",
+        "SessionContext"
+      ],
+      "imports": [
+        "src/domain/bookmark.ts",
+        "src/service/bookmarkService.ts"
+      ]
+    },
+    {
+      "file": "src/data/bookmarkRepo.ts",
+      "layer": "data",
+      "componentId": "COMP-001",
+      "exports": [
+        "InMemoryBookmarkRepo"
+      ],
+      "imports": [
+        "src/domain/bookmark.ts"
+      ]
+    },
+    {
+      "file": "src/domain/bookmark.ts",
+      "layer": "domain",
+      "componentId": "COMP-001",
+      "exports": [
+        "Bookmark",
+        "normalizeTags",
+        "validateHttpsUrl"
+      ],
+      "imports": []
+    },
+    {
+      "file": "src/service/bookmarkService.ts",
+      "layer": "service",
+      "exports": [
+        "BookmarkService"
+      ],
+      "imports": [
+        "src/data/bookmarkRepo.ts",
+        "src/domain/bookmark.ts"
+      ]
+    }
+  ]
+}

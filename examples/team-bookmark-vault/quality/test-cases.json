@@ -1,0 +1,68 @@
+{
+  "schema_version": "1.1",
+  "test_cases": [
+    {
+      "id": "TC-001",
+      "title": "Verify REQ-001 behavior and boundary conditions",
+      "req_ids": [
+        "REQ-001"
+      ],
+      "level": "unit",
+      "test_type": "functional",
+      "technique": "equivalence-partitioning",
+      "risk_priority": "P1",
+      "automation_status": "automated",
+      "steps": [
+        "Prepare valid and invalid inputs for REQ-001",
+        "Execute component operation and assert expected contract"
+      ],
+      "expected_result": "REQ-001 acceptance criteria hold with zero unauthorized access",
+      "req_versions": {
+        "REQ-001": 1
+      },
+      "automation_ref": "tests/automation/bookmarkVault.spec.ts"
+    },
+    {
+      "id": "TC-002",
+      "title": "Verify REQ-002 behavior and boundary conditions",
+      "req_ids": [
+        "REQ-002"
+      ],
+      "level": "unit",
+      "test_type": "functional",
+      "technique": "boundary-value-analysis",
+      "risk_priority": "P1",
+      "automation_status": "automated",
+      "steps": [
+        "Prepare valid and invalid inputs for REQ-002",
+        "Execute component operation and assert expected contract"
+      ],
+      "expected_result": "REQ-002 acceptance criteria hold with zero unauthorized access",
+      "req_versions": {
+        "REQ-002": 1
+      },
+      "automation_ref": "tests/automation/bookmarkVault.spec.ts"
+    },
+    {
+      "id": "TC-003",
+      "title": "Verify REQ-003 behavior and boundary conditions",
+      "req_ids": [
+        "REQ-003"
+      ],
+      "level": "system",
+      "test_type": "security",
+      "technique": "decision-table",
+      "risk_priority": "P0",
+      "automation_status": "automated",
+      "steps": [
+        "Prepare valid and invalid inputs for REQ-003",
+        "Execute component operation and assert expected contract"
+      ],
+      "expected_result": "REQ-003 acceptance criteria hold with zero unauthorized access",
+      "req_versions": {
+        "REQ-003": 1
+      },
+      "automation_ref": "tests/automation/bookmarkVault.spec.ts"
+    }
+  ]
+}

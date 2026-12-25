@@ -1,0 +1,59 @@
+{
+  "schemaVersion": "1.0",
+  "stack": "TypeScript + Node.js 22 + PostgreSQL (Neon) + Azure Container Apps",
+  "layers": [
+    {
+      "name": "domain",
+      "allowedImports": []
+    },
+    {
+      "name": "data",
+      "allowedImports": [
+        "domain"
+      ]
+    },
+    {
+      "name": "service",
+      "allowedImports": [
+        "domain",
+        "data"
+      ]
+    },
+    {
+      "name": "api",
+      "allowedImports": [
+        "domain",
+        "service"
+      ]
+    }
+  ],
+  "components": [
+    {
+      "id": "COMP-001",
+      "name": "BookmarkDomainAndRepo",
+      "layer": "data",
+      "responsibility": "Bookmark entity validation, tag normalization, and team-scoped persistence",
+      "reqIds": [
+        "REQ-001"
+      ]
+    },
+    {
+      "id": "COMP-002",
+      "name": "BookmarkSearchService",
+      "layer": "service",
+      "responsibility": "Tag and keyword search filtering within an authenticated team",
+      "reqIds": [
+        "REQ-002"
+      ]
+    },
+    {
+      "id": "COMP-003",
+      "name": "RbacBookmarkApi",
+      "layer": "api",
+      "responsibility": "Session authentication, RBAC role guard, and REST handlers",
+      "reqIds": [
+        "REQ-003"
+      ]
+    }
+  ]
+}

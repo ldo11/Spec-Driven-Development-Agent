@@ -18,6 +18,8 @@ import {
   runPhase7ReleaseManager
 } from "./phases/phase7ReleaseManager.js";
 import { approveProdGateD, runPhase8QaE2e } from "./phases/phase8QaE2e.js";
+import { runTeamBookmarkVaultDemo } from "./demo/dogfood.js";
+import { runLiveProviderSmokeEval, runOfflineEvalSuite } from "./eval/harness.js";
 import { existsSync } from "node:fs";
 import {
   checkUpstreamSync,
@@ -39,7 +41,7 @@ import type {
   SupportedLanguage
 } from "./types.js";
 
-export const SDD_VERSION = "0.1.0";
+export const SDD_VERSION = "1.0.0";
 
 export interface CliIo {
   stdout: (msg: string) => void;
@@ -312,6 +314,39 @@ export async function runCli(argv: readonly string[], io: CliIo): Promise<number
           : `Phase 8 (QA Deployed E2E) WAITING_FOR_HUMAN after ${res.cyclesUsed} cycle(s): ${res.failureReason}`
       );
       return res.e2ePassed ? 0 : 1;
+    }
+
+    if (command === "demo") {
+      const outDir = resolve(rootDir, flags.out ?? "examples/team-bookmark-vault-run");
+      const demoRes = await runTeamBookmarkVaultDemo(outDir, {
+        language: lang,
+        ...(flags["pr-strategy"]
+          ? { prStrategy: flags["pr-strategy"] as PrStrategy }
+          : {})
+      });
+      io.stdout(
+        `Demo '${demoRes.project}' (${demoRes.language}) ${demoRes.finalState.runStatus} at ${demoRes.rootDir} (REQs=${demoRes.requirementCount}, Tasks=${demoRes.completedTasks.length}, TCs=${demoRes.testCaseCount}, Doctor=${demoRes.doctorOk ? "PASS" : "FAIL"})`
+      );
+      return demoRes.doctorOk ? 0 : 1;
+    }
+
+    if (command === "eval") {
+      if (flags.smoke === "true") {
+        const smoke = await runLiveProviderSmokeEval({
+          ...(flags.provider
+            ? { provider: flags.provider as Exclude<ProviderName, "mock"> }
+            : {}),
+          ...(flags.model ? { model: flags.model } : {})
+        });
+        io.stdout(smoke.detail);
+        return smoke.passed ? 0 : 1;
+      }
+      const report = await runOfflineEvalSuite();
+      io.stdout(`Offline Eval Suite: ${report.passedCount}/${report.total} passed`);
+      for (const sc of report.scenarios) {
+        io.stdout(`  [${sc.passed ? "PASS" : "FAIL"}] ${sc.id}: ${sc.detail}`);
+      }
+      return report.ok ? 0 : 1;
     }
 
     io.stderr(`${t(lang, "unknownCommand")}: ${command}`);

@@ -1,0 +1,25 @@
+// Reference Adapter: Next.js + TypeScript + Prisma + Neon Postgres
+// Uses DATABASE_URL from environment (ephemeral Neon PR branch or staging/prod OIDC secret).
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Teams {
+  id String @id
+  name String
+  @@map("teams")
+}
+
+model Bookmarks {
+  id String @id
+  team_id String
+  url String
+  title String
+  tags String[]
+  @@map("bookmarks")
+}

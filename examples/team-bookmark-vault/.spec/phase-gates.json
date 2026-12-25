@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0",
+  "stageProfiles": {
+    "freeze": {
+      "requireGateA": true,
+      "requireZeroAmbiguities": true
+    },
+    "design": {
+      "requireGateB": true,
+      "requireFullReqToTaskTcCoverage": true
+    },
+    "implementation": {
+      "minDiffLineCoveragePct": 100,
+      "minDiffBranchCoveragePct": 100,
+      "blockAntiGamingViolations": true
+    },
+    "release": {
+      "requireGateCBeforeMerge": true,
+      "requireGateDBeforeProd": true
+    }
+  }
+}

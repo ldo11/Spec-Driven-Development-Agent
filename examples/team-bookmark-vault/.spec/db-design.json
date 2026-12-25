@@ -1,0 +1,76 @@
+{
+  "schemaVersion": "1.0",
+  "dialect": "postgresql",
+  "tables": [
+    {
+      "name": "teams",
+      "primaryKey": "id",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": false
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "nullable": false
+        }
+      ],
+      "indexes": [
+        "idx_teams_name"
+      ],
+      "reqIds": [
+        "REQ-003"
+      ]
+    },
+    {
+      "name": "bookmarks",
+      "primaryKey": "id",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": false
+        },
+        {
+          "name": "team_id",
+          "type": "uuid",
+          "nullable": false,
+          "references": "teams.id"
+        },
+        {
+          "name": "url",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "title",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "tags",
+          "type": "text[]",
+          "nullable": false
+        }
+      ],
+      "indexes": [
+        "idx_bookmarks_team_id",
+        "idx_bookmarks_tags_gin"
+      ],
+      "reqIds": [
+        "REQ-001",
+        "REQ-002"
+      ]
+    }
+  ],
+  "migrations": [
+    {
+      "id": "001_init_vault",
+      "description": "Create teams and bookmarks tables with indexes",
+      "sql": "CREATE TABLE teams (id UUID PRIMARY KEY, name TEXT NOT NULL); CREATE TABLE bookmarks (id UUID PRIMARY KEY, team_id UUID NOT NULL REFERENCES teams(id), url TEXT NOT NULL, title TEXT NOT NULL, tags TEXT[] NOT NULL);",
+      "destructive": false
+    }
+  ]
+}

@@ -5,6 +5,8 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  release:
+    types: [published]
 
 permissions:
   contents: read
@@ -34,10 +36,12 @@ jobs:
       - name: Run typecheck, build, and 100% line+branch coverage
         run: npm run ci
 
-      - name: Smoke test compiled CLI entrypoint
+      - name: Run 7-scenario offline eval harness & 8-phase Team Bookmark Vault dogfooding demo
         run: |
           node ./dist/cliEntry.js --version
-          TMP_WS="$(mktemp -d)"
-          node ./dist/cliEntry.js init --root "$TMP_WS" --project "CI Smoke Project"
-          node ./dist/cliEntry.js status --root "$TMP_WS"
-          node ./dist/cliEntry.js doctor --root "$TMP_WS"
+          node ./dist/cliEntry.js vendor check
+          node ./dist/cliEntry.js eval
+          DEMO_WS="$(mktemp -d)"
+          node ./dist/cliEntry.js demo --out "$DEMO_WS"
+          node ./dist/cliEntry.js status --root "$DEMO_WS"
+          node ./dist/cliEntry.js doctor --root "$DEMO_WS"

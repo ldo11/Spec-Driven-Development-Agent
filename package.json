@@ -1,6 +1,6 @@
 {
   "name": "spec-driven-development-agent",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Spec-Driven Development Agent: 8-phase AI software engineering CLI & core library with deterministic QA gates, AST guardrails, and Quality-app-skill traceability.",
   "type": "module",
   "license": "MIT",
@@ -37,6 +37,9 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
+    "eval": "node ./dist/cliEntry.js eval",
+    "eval:smoke": "node ./dist/cliEntry.js eval --smoke",
+    "demo": "node ./dist/cliEntry.js demo",
     "ci": "npm run typecheck && npm run build && npm run test:coverage"
   },
   "dependencies": {

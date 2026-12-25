@@ -25,4 +25,6 @@ export * from "./phases/phase5SeniorDev.js";
 export * from "./phases/phase6QaAutomation.js";
 export * from "./phases/phase7ReleaseManager.js";
 export * from "./phases/phase8QaE2e.js";
+export * from "./demo/dogfood.js";
+export * from "./eval/harness.js";
 export * from "./cli.js";
