@@ -12,6 +12,12 @@ import {
 } from "./phases/phase4QaReview.js";
 import { runPhase5SeniorDev } from "./phases/phase5SeniorDev.js";
 import { runPhase6QaAutomation } from "./phases/phase6QaAutomation.js";
+import {
+  approveMergeGateC,
+  getReleaseReportPath,
+  runPhase7ReleaseManager
+} from "./phases/phase7ReleaseManager.js";
+import { approveProdGateD, runPhase8QaE2e } from "./phases/phase8QaE2e.js";
 import { existsSync } from "node:fs";
 import {
   checkUpstreamSync,
@@ -152,6 +158,16 @@ export async function runCli(argv: readonly string[], io: CliIo): Promise<number
           ...(flags.by ? { approvedBy: flags.by } : {}),
           ...(flags.note ? { note: flags.note } : {})
         });
+      } else if (gateId === "c" && existsSync(getReleaseReportPath(rootDir))) {
+        approveMergeGateC(rootDir, {
+          ...(flags.by ? { approvedBy: flags.by } : {}),
+          ...(flags.note ? { note: flags.note } : {})
+        });
+      } else if (gateId === "d" && existsSync(getReleaseReportPath(rootDir))) {
+        approveProdGateD(rootDir, {
+          ...(flags.by ? { approvedBy: flags.by } : {}),
+          ...(flags.note ? { note: flags.note } : {})
+        });
       } else {
         approveHumanGate(rootDir, gateId, flags.by ?? "human-reviewer", flags.note);
       }
@@ -274,6 +290,28 @@ export async function runCli(argv: readonly string[], io: CliIo): Promise<number
           : `Phase 6 (QA Automation) WAITING_FOR_HUMAN after ${res.cyclesUsed} cycle(s): ${res.failureReason}`
       );
       return res.completed ? 0 : 1;
+    }
+
+    if (command === "release") {
+      const res = await runPhase7ReleaseManager(rootDir, {
+        ...(flags["staging-url"] ? { stagingUrl: flags["staging-url"] } : {})
+      });
+      io.stdout(
+        res.waitingForGateC
+          ? `Phase 7 (Release Manager) CI green (${res.report.pullRequests.length} PR(s)); awaiting Gate (c)`
+          : `Phase 7 (Release Manager) WAITING_FOR_HUMAN (CI blocked after ${res.report.ciFixAttempts} fix(es))`
+      );
+      return res.waitingForGateC ? 0 : 1;
+    }
+
+    if (command === "e2e") {
+      const res = await runPhase8QaE2e(rootDir);
+      io.stdout(
+        res.e2ePassed
+          ? `Phase 8 (QA Deployed E2E) PASSED against ${res.report.stagingUrl}; awaiting Gate (d)`
+          : `Phase 8 (QA Deployed E2E) WAITING_FOR_HUMAN after ${res.cyclesUsed} cycle(s): ${res.failureReason}`
+      );
+      return res.e2ePassed ? 0 : 1;
     }
 
     io.stderr(`${t(lang, "unknownCommand")}: ${command}`);

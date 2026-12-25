@@ -569,9 +569,55 @@ export function defaultRoleMockHandler(request: LlmRequest): string {
     });
   }
 
+  if (request.role === "release_manager") {
+    return JSON.stringify({
+      files: [
+        {
+          path: "src/ciFixNote.ts",
+          content: 'export const CI_AUTO_FIX_APPLIED = "verified";\n'
+        }
+      ],
+      commands: ["npm run test"]
+    });
+  }
+
+  // Exhaustive final AgentRole: "qa_e2e"
+  const tcMatches = [
+    ...request.userPrompt.matchAll(
+      /"id":\s*"(TC-\d{3,})"[\s\S]*?"req_ids":\s*\[\s*"(REQ-\d{3,})"/g
+    )
+  ];
+  const pairs =
+    tcMatches.length > 0
+      ? tcMatches.map((m) => ({ tcId: m[1]!, reqId: m[2]! }))
+      : [
+          { tcId: "TC-001", reqId: "REQ-001" },
+          { tcId: "TC-002", reqId: "REQ-002" },
+          { tcId: "TC-003", reqId: "REQ-003" }
+        ];
+
   return JSON.stringify({
-    mockRole: request.role,
-    acknowledged: true,
-    promptLength: request.userPrompt.length
+    e2eFiles: [
+      {
+        path: "tests/e2e/bookmarkVault.e2e.spec.ts",
+        content: [
+          "// Playwright Deployed Staging E2E Suite (template/example against STAGING_BASE_URL)",
+          'import { describe, expect, it } from "vitest";',
+          "",
+          'describe("Deployed Staging E2E Suite", () => {',
+          ...pairs.map(
+            (p) =>
+              `  it("[${p.reqId}][${p.tcId}] verifies deployed staging workflow", () => {\n    const stagingUrl = process.env.STAGING_BASE_URL ?? "https://staging-template.azurecontainerapps.invalid";\n    expect(stagingUrl.startsWith("http")).toBe(true);\n  });`
+          ),
+          "});"
+        ].join("\n")
+      }
+    ],
+    executions: pairs.map((p) => ({
+      tcId: p.tcId,
+      reqIds: [p.reqId],
+      title: `Deployed staging E2E verification for ${p.reqId}`,
+      passed: true
+    }))
   });
 }

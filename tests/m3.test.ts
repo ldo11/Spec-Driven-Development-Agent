@@ -167,7 +167,7 @@ describe("M3: Phase 1 Intake, Phase 2 PO, Gate (a) Freeze Manifest & Change Cont
           systemPrompt: "sys",
           userPrompt: "deploy"
         })
-      ).toContain('"mockRole":"release_manager"');
+      ).toContain("CI_AUTO_FIX_APPLIED");
     });
   });
 
