@@ -2,6 +2,11 @@ import { resolve } from "node:path";
 import { loadConfig } from "./config.js";
 import { t } from "./i18n.js";
 import {
+  checkUpstreamSync,
+  resolveQualitySkillLayout,
+  verifyVendorIntegrity
+} from "./quality/qualityBridge.js";
+import {
   ALL_GATES,
   ALL_PHASES,
   approveHumanGate,
@@ -132,6 +137,28 @@ export async function runCli(argv: readonly string[], io: CliIo): Promise<number
       }
       approveHumanGate(rootDir, gateId, flags.by ?? "human-reviewer", flags.note);
       io.stdout(`${t(lang, "gateApproved")}: (${gateId})`);
+      return 0;
+    }
+
+    if (command === "vendor" && positional[1] === "check") {
+      const layout = resolveQualitySkillLayout(rootDir);
+      const integrity = verifyVendorIntegrity();
+      io.stdout(
+        `Quality-app-skill source=${layout.source} integrity=${integrity.ok ? "PASS" : "FAIL"} (${integrity.manifest?.ref ?? "unknown"})`
+      );
+      if (!integrity.ok) {
+        for (const issue of integrity.issues) {
+          io.stderr(`  - ${issue}`);
+        }
+        return 1;
+      }
+      if (flags.remote === "true") {
+        const sync = await checkUpstreamSync();
+        io.stdout(
+          `Upstream sync=${sync.inSync ? "IN_SYNC" : "DRIFT_OR_ERROR"} pinned=${sync.pinnedCommit.slice(0, 7)}`
+        );
+        return sync.inSync ? 0 : 1;
+      }
       return 0;
     }
 

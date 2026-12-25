@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SDD Phases 7-8 Release & Deployed E2E Report",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "prStrategy",
+    "pullRequests",
+    "ciFixAttempts",
+    "stagingUrl",
+    "e2ePassed",
+    "readyForProd"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "type": "string", "const": "1.0" },
+    "prStrategy": { "type": "string", "enum": ["per-task", "per-milestone"] },
+    "pullRequests": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/prRecord" }
+    },
+    "ciFixAttempts": { "type": "integer", "minimum": 0, "maximum": 3 },
+    "stagingUrl": { "type": "string", "minLength": 8 },
+    "e2ePassed": { "type": "boolean" },
+    "readyForProd": { "type": "boolean" }
+  },
+  "$defs": {
+    "prRecord": {
+      "type": "object",
+      "required": ["branch", "title", "status"],
+      "additionalProperties": false,
+      "properties": {
+        "branch": { "type": "string", "minLength": 2 },
+        "title": { "type": "string", "minLength": 3 },
+        "url": { "type": "string", "minLength": 8 },
+        "status": { "type": "string", "enum": ["open", "ci_green", "merged", "blocked"] }
+      }
+    }
+  }
+}

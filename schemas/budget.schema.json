@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SDD Budget Ledger",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "totalInputTokens",
+    "totalOutputTokens",
+    "totalTokens",
+    "totalUsd",
+    "phases",
+    "entries"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "type": "string", "const": "1.0" },
+    "totalInputTokens": { "type": "integer", "minimum": 0 },
+    "totalOutputTokens": { "type": "integer", "minimum": 0 },
+    "totalTokens": { "type": "integer", "minimum": 0 },
+    "totalUsd": { "type": "number", "minimum": 0 },
+    "phases": {
+      "type": "object",
+      "additionalProperties": { "$ref": "#/$defs/phaseUsage" }
+    },
+    "entries": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/usageEntry" }
+    }
+  },
+  "$defs": {
+    "phaseUsage": {
+      "type": "object",
+      "required": ["tokens", "usd", "calls"],
+      "additionalProperties": false,
+      "properties": {
+        "tokens": { "type": "integer", "minimum": 0 },
+        "usd": { "type": "number", "minimum": 0 },
+        "calls": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "usageEntry": {
+      "type": "object",
+      "required": [
+        "timestamp",
+        "phase",
+        "role",
+        "provider",
+        "model",
+        "inputTokens",
+        "outputTokens",
+        "usd"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "timestamp": { "type": "string", "minLength": 10 },
+        "phase": { "type": "integer", "minimum": 1, "maximum": 8 },
+        "role": { "type": "string", "minLength": 2 },
+        "provider": {
+          "type": "string",
+          "enum": ["mock", "openai", "anthropic", "gemini", "ollama"]
+        },
+        "model": { "type": "string", "minLength": 1 },
+        "inputTokens": { "type": "integer", "minimum": 0 },
+        "outputTokens": { "type": "integer", "minimum": 0 },
+        "usd": { "type": "number", "minimum": 0 }
+      }
+    }
+  }
+}

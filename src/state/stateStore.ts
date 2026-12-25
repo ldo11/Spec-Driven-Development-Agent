@@ -2,6 +2,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { createDefaultConfig, getConfigPath, loadConfig, saveConfig } from "../config.js";
 import { PHASE_LABELS } from "../i18n.js";
+import { resolveQualitySkillLayout, verifyVendorIntegrity } from "../quality/qualityBridge.js";
 import { assertNoSecrets } from "../security/guardrails.js";
 import type {
   DoctorCheckResult,
@@ -335,6 +336,16 @@ export function runDoctor(rootDir: string): DoctorReport {
         : `Drift detected: config.project='${loadedConfig.project}' vs state.project='${loadedState.project}'`
     });
   }
+
+  const vendorReport = verifyVendorIntegrity();
+  const layout = resolveQualitySkillLayout(rootDir);
+  checks.push({
+    name: "quality-skill-bundle",
+    passed: vendorReport.ok,
+    detail: vendorReport.ok
+      ? `Active source=${layout.source} (vendored ${vendorReport.manifest?.ref} @ ${vendorReport.manifest?.commit.slice(0, 7)})`
+      : vendorReport.issues.join("; ")
+  });
 
   return {
     ok: checks.every((c) => c.passed),
