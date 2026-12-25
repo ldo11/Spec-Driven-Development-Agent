@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<testsuite name="sdd-phase6-automation" tests="3" failures="0" errors="0" skipped="0" time="0.10">
+  <testcase classname="sdd.automation" name="[REQ-001][TC-001] Verify REQ-001 end-to-end contract" time="0.01" />
+  <testcase classname="sdd.automation" name="[REQ-002][TC-002] Verify REQ-002 end-to-end contract" time="0.01" />
+  <testcase classname="sdd.automation" name="[REQ-003][TC-003] Verify REQ-003 end-to-end contract" time="0.01" />
+</testsuite>

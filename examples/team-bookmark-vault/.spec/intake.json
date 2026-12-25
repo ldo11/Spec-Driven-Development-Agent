@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "1.0",
+  "project": "Team Bookmark Vault",
+  "idea": "Build Team Bookmark Vault: an authenticated RBAC web service where team members and admins save, tag, and search shared HTTPS bookmarks with tenant isolation.",
+  "language": "en",
+  "clarificationRound": 0,
+  "useCases": [
+    {
+      "id": "UC-001",
+      "actor": "Team Member",
+      "goal": "Save and tag shared bookmark URLs",
+      "outcome": "Bookmark is persisted and searchable by tag"
+    },
+    {
+      "id": "UC-002",
+      "actor": "Team Admin",
+      "goal": "Manage role-based access control (RBAC)",
+      "outcome": "Only authenticated members can view or mutate team bookmarks"
+    }
+  ],
+  "ambiguities": [],
+  "confirmations": [
+    "Application enforces authenticated team membership and RBAC"
+  ]
+}

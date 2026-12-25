@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Traceability Matrix — Team Bookmark Vault</title>
+<style>
+  :root {
+    --bg: #f6f8fa; --surface: #ffffff; --border: #d0d7de; --text: #1f2328; --muted: #656d76; --accent: #0969da;
+    --pass-bg: #dafbe1; --pass-fg: #116329; --pass-bd: #1a7f37;
+    --fail-bg: #ffebe9; --fail-fg: #82071e; --fail-bd: #cf222e;
+    --blocked-bg: #fff8c5; --blocked-fg: #7d4e00; --blocked-bd: #bf8700;
+    --notrun-bg: #eaeef2; --notrun-fg: #424a53; --notrun-bd: #8c959f;
+    --orphan-bg: #fbefff; --orphan-fg: #6639ba; --orphan-bd: #8250df;
+    --dep-bg: #f0f2f4; --dep-fg: #57606a; --dep-bd: #afb8c1;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 24px; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; background: var(--bg); color: var(--text); line-height: 1.45; font-size: 14px; }
+  header { margin-bottom: 18px; } h1 { margin: 0 0 4px 0; font-size: 22px; } h2 { margin: 0 0 10px 0; font-size: 15px; }
+  .subtitle { color: var(--muted); font-size: 13px; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 10px; margin-bottom: 16px; }
+  .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 12px; }
+  .kpi .val { font-size: 20px; font-weight: 700; } .kpi .lbl { font-size: 12px; color: var(--muted); }
+  .kpi.kpi-fail .val { color: var(--fail-fg); } .kpi.kpi-pass .val { color: var(--pass-fg); } .kpi.kpi-warn .val { color: var(--blocked-fg); }
+  .controls { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 12px; margin-bottom: 16px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .controls input[type="search"], .controls select { padding: 6px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 13px; background: #fff; color: var(--text); }
+  .controls input[type="search"] { flex: 1 1 240px; min-width: 180px; }
+  .controls button { padding: 6px 10px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg); color: var(--text); cursor: pointer; font-size: 13px; }
+  .match-count { color: var(--muted); font-size: 12px; margin-left: auto; }
+  .table-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; overflow-x: auto; margin-bottom: 12px; }
+  table { width: 100%; border-collapse: collapse; min-width: 820px; }
+  th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); vertical-align: top; text-align: left; }
+  th { background: #f0f3f6; font-size: 11px; text-transform: uppercase; letter-spacing: 0.03em; color: var(--muted); }
+  tr:last-child td { border-bottom: none; } tr.hidden { display: none; }
+  .col-id { width: 92px; white-space: nowrap; } .col-tcs { min-width: 340px; }
+  .sub { color: var(--muted); font-size: 12px; margin-top: 3px; overflow-wrap: anywhere; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+  .badge { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 600; text-transform: uppercase; border: 1px solid transparent; }
+  .status-pass { background: var(--pass-bg); color: var(--pass-fg); border-color: var(--pass-bd); }
+  .status-fail { background: var(--fail-bg); color: var(--fail-fg); border-color: var(--fail-bd); }
+  .status-blocked { background: var(--blocked-bg); color: var(--blocked-fg); border-color: var(--blocked-bd); }
+  .status-not-run { background: var(--notrun-bg); color: var(--notrun-fg); border-color: var(--notrun-bd); }
+  .status-orphan { background: var(--orphan-bg); color: var(--orphan-fg); border-color: var(--orphan-bd); }
+  .status-deprecated { background: var(--dep-bg); color: var(--dep-fg); border-color: var(--dep-bd); }
+  .prio { font-weight: 600; font-size: 12px; } .prio-must { color: var(--fail-fg); } .prio-should { color: var(--blocked-fg); } .prio-could { color: var(--accent); } .prio-wont { color: var(--muted); }
+  .tc-chip { border-left: 3px solid var(--notrun-bd); padding: 4px 8px; margin-bottom: 5px; background: #fafbfc; border-radius: 0 4px 4px 0; font-size: 12px; }
+  .status-border-pass { border-left-color: var(--pass-bd); } .status-border-fail { border-left-color: var(--fail-bd); } .status-border-blocked { border-left-color: var(--blocked-bd); } .status-border-not-run { border-left-color: var(--notrun-bd); }
+  .tc-meta { display: block; color: var(--text); margin-top: 2px; overflow-wrap: anywhere; } .tc-meta em { color: var(--muted); font-style: normal; }
+  .tc-msg { color: var(--fail-fg); font-size: 11px; margin-top: 2px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; overflow-wrap: anywhere; }
+  .mini-tag { display: inline-block; font-size: 10px; font-weight: 700; padding: 1px 5px; border-radius: 4px; margin-left: 3px; vertical-align: middle; }
+  .tag-q { background: var(--blocked-bg); color: var(--blocked-fg); border: 1px solid var(--blocked-bd); }
+  .tag-stale { background: #ffe8cc; color: #9a3412; border: 1px solid #c2410c; }
+  .tag-inferred { background: #ddf4ff; color: #0550ae; border: 1px solid #54aeff; margin-left: 0; margin-top: 3px; }
+  .grid-panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 14px; }
+  .section-gap { margin-bottom: 16px; }
+  .panel ul { margin: 0; padding-left: 18px; } .panel li { margin-bottom: 4px; overflow-wrap: anywhere; }
+  .alert-panel { border-color: var(--fail-bd); background: var(--fail-bg); margin-bottom: 16px; }
+  .muted { color: var(--muted); } footer { color: var(--muted); font-size: 12px; text-align: center; margin-top: 12px; }
+  @media print { body { background: #fff; padding: 8px; font-size: 11px; } .controls { display: none; } tr.hidden { display: table-row !important; } .table-wrap, .panel, .kpi { border-color: #999; break-inside: avoid; } table { min-width: 0; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Traceability Matrix — Team Bookmark Vault</h1>
+  <div class="subtitle">Requirement &harr; Test Case &harr; Execution Result &harr; Security / Perf / Flaky · Deterministic snapshot</div>
+</header>
+
+<section class="kpis" aria-label="Summary metrics">
+  <div class="kpi"><div class="val">3</div><div class="lbl">Active REQs (3 total)</div></div>
+  <div class="kpi"><div class="val">100.0%</div><div class="lbl">Design Coverage</div></div>
+  <div class="kpi"><div class="val">100.0%</div><div class="lbl">Must Coverage</div></div>
+  <div class="kpi"><div class="val">100.0%</div><div class="lbl">Verified REQs</div></div>
+  <div class="kpi"><div class="val">100.0%</div><div class="lbl">TC Pass Rate</div></div>
+  <div class="kpi kpi-pass"><div class="val">3</div><div class="lbl">Passed TCs</div></div>
+  <div class="kpi kpi-fail"><div class="val">0</div><div class="lbl">Failed TCs</div></div>
+  <div class="kpi kpi-warn"><div class="val">0</div><div class="lbl">Blocked TCs</div></div>
+  <div class="kpi"><div class="val">0</div><div class="lbl">Not-Run TCs</div></div>
+  <div class="kpi"><div class="val">0 / 0</div><div class="lbl">Orphan REQs / Tests</div></div>
+  
+</section>
+
+
+
+<div class="controls" role="region" aria-label="Matrix filters">
+  <input id="q" type="search" placeholder="Search REQ, TC, title, technique, level..." aria-label="Search matrix">
+  <select id="fStatus" aria-label="Filter by status"><option value="">All statuses</option><option value="pass">pass</option><option value="fail">fail</option><option value="blocked">blocked</option><option value="not-run">not-run</option><option value="orphan">orphan</option><option value="deprecated">deprecated</option></select>
+  <select id="fPriority" aria-label="Filter by priority"><option value="">All priorities</option><option value="Must">Must</option><option value="Should">Should</option><option value="Could">Could</option><option value="Wont">Wont</option></select>
+  <select id="fType" aria-label="Filter by type"><option value="">All types</option><option value="functional">functional</option><option value="nfr">nfr</option></select>
+  <button id="fReset" type="button">Reset</button>
+  <span class="match-count" id="matchCount"></span>
+</div>
+
+<div class="table-wrap">
+  <table id="matrix">
+    <thead><tr><th>ID</th><th>Requirement</th><th>Type</th><th>Priority</th><th>Lifecycle</th><th>Rollup</th><th>Mapped Test Cases &amp; Latest Result</th></tr></thead>
+    <tbody><tr data-status="pass" data-priority="Must" data-type="functional" data-stale="fresh" data-search="req-001 create and tag team bookmarks authenticated team members can save valid https urls with titles and normalized tags. functional  must approved pass tc-001 verify req-001 behavior and boundary conditions equivalence-partitioning unit pass automated"><td class="col-id"><code>REQ-001</code><div class="sub">v1</div></td><td><strong>Create and tag team bookmarks</strong><div class="sub">Authenticated team members can save valid HTTPS URLs with titles and normalized tags.</div></td><td>functional</td><td><span class="prio prio-must">Must</span></td><td>approved</td><td><span class="badge status-pass">pass</span></td><td class="col-tcs"><div class="tc-chip status-border-pass" title="Verify REQ-001 behavior and boundary conditions | equivalence-partitioning | unit/functional | automated"><strong>TC-001</strong> <span class="badge status-pass">pass</span><span class="tc-meta">Verify REQ-001 behavior and boundary conditions <em>(unit · equivalence-partitioning · P1)</em></span></div></td></tr><tr data-status="pass" data-priority="Must" data-type="functional" data-stale="fresh" data-search="req-002 search and filter bookmarks by tag team members can filter and search saved bookmarks by tag and title keyword. functional  must approved pass tc-002 verify req-002 behavior and boundary conditions boundary-value-analysis unit pass automated"><td class="col-id"><code>REQ-002</code><div class="sub">v1</div></td><td><strong>Search and filter bookmarks by tag</strong><div class="sub">Team members can filter and search saved bookmarks by tag and title keyword.</div></td><td>functional</td><td><span class="prio prio-must">Must</span></td><td>approved</td><td><span class="badge status-pass">pass</span></td><td class="col-tcs"><div class="tc-chip status-border-pass" title="Verify REQ-002 behavior and boundary conditions | boundary-value-analysis | unit/functional | automated"><strong>TC-002</strong> <span class="badge status-pass">pass</span><span class="tc-meta">Verify REQ-002 behavior and boundary conditions <em>(unit · boundary-value-analysis · P1)</em></span></div></td></tr><tr data-status="pass" data-priority="Must" data-type="nfr" data-stale="fresh" data-search="req-003 enforce rbac and tenant isolation all bookmark endpoints enforce session authentication, rbac roles, and team isolation. nfr security must approved pass tc-003 verify req-003 behavior and boundary conditions decision-table system pass automated"><td class="col-id"><code>REQ-003</code><div class="sub">v1</div></td><td><strong>Enforce RBAC and tenant isolation</strong><div class="sub">All bookmark endpoints enforce session authentication, RBAC roles, and team isolation.</div></td><td>nfr/security</td><td><span class="prio prio-must">Must</span></td><td>approved</td><td><span class="badge status-pass">pass</span></td><td class="col-tcs"><div class="tc-chip status-border-pass" title="Verify REQ-003 behavior and boundary conditions | decision-table | system/security | automated"><strong>TC-003</strong> <span class="badge status-pass">pass</span><span class="tc-meta">Verify REQ-003 behavior and boundary conditions <em>(system · decision-table · P0)</em></span></div></td></tr></tbody>
+  </table>
+</div>
+
+<section class="grid-panels">
+  <div class="panel"><h2>Orphan Requirements (0)</h2><ul><li class="muted">None</li></ul></div>
+  <div class="panel"><h2>Orphan Tests &amp; Results (0)</h2><ul><li class="muted">None</li></ul></div>
+  <div class="panel"><h2>Stale Test Cases (0)</h2><ul><li class="muted">None</li></ul></div>
+</section>
+
+
+
+<footer>Standalone offline report generated by Quality-app-skill (zero external assets). Quarantined TCs: 0.</footer>
+
+<script>
+(function () {
+  var q = document.getElementById("q"), fStatus = document.getElementById("fStatus"), fPriority = document.getElementById("fPriority"), fType = document.getElementById("fType"), fReset = document.getElementById("fReset"), matchCount = document.getElementById("matchCount");
+  var rows = Array.prototype.slice.call(document.querySelectorAll("#matrix tbody tr"));
+  function apply() {
+    var needle = q.value.trim().toLowerCase(), st = fStatus.value, pr = fPriority.value, ty = fType.value, shown = 0;
+    rows.forEach(function (r) {
+      var ok = (!needle || r.getAttribute("data-search").indexOf(needle) !== -1) && (!st || r.getAttribute("data-status") === st) && (!pr || r.getAttribute("data-priority") === pr) && (!ty || r.getAttribute("data-type") === ty);
+      r.classList.toggle("hidden", !ok); if (ok) shown += 1;
+    });
+    matchCount.textContent = shown + " / " + rows.length + " rows";
+  }
+  q.addEventListener("input", apply); fStatus.addEventListener("change", apply); fPriority.addEventListener("change", apply); fType.addEventListener("change", apply);
+  fReset.addEventListener("click", function () { q.value = ""; fStatus.value = ""; fPriority.value = ""; fType.value = ""; apply(); });
+  apply();
+})();
+</script>
+</body>
+</html>

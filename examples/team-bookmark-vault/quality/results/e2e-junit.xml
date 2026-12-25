@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<testsuite name="sdd-phase6-automation" tests="3" failures="0" errors="0" skipped="0" time="0.10">
+  <testcase classname="sdd.automation" name="[REQ-001][TC-001] Deployed staging E2E verification for REQ-001" time="0.01" />
+  <testcase classname="sdd.automation" name="[REQ-002][TC-002] Deployed staging E2E verification for REQ-002" time="0.01" />
+  <testcase classname="sdd.automation" name="[REQ-003][TC-003] Deployed staging E2E verification for REQ-003" time="0.01" />
+</testsuite>

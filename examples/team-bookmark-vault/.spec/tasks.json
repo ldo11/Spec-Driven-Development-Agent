@@ -1,0 +1,58 @@
+{
+  "schemaVersion": "1.0",
+  "tasks": [
+    {
+      "id": "TASK-001",
+      "title": "Implement bookmark domain validation and team-scoped repository",
+      "componentId": "COMP-001",
+      "reqIds": [
+        "REQ-001"
+      ],
+      "dependsOn": [],
+      "files": [
+        "src/domain/bookmark.ts",
+        "src/data/bookmarkRepo.ts"
+      ],
+      "status": "completed",
+      "testCaseIds": [
+        "TC-001"
+      ]
+    },
+    {
+      "id": "TASK-002",
+      "title": "Implement tag and keyword search service",
+      "componentId": "COMP-002",
+      "reqIds": [
+        "REQ-002"
+      ],
+      "dependsOn": [
+        "TASK-001"
+      ],
+      "files": [
+        "src/service/bookmarkService.ts"
+      ],
+      "status": "completed",
+      "testCaseIds": [
+        "TC-002"
+      ]
+    },
+    {
+      "id": "TASK-003",
+      "title": "Implement RBAC guard and bookmark API controller",
+      "componentId": "COMP-003",
+      "reqIds": [
+        "REQ-003"
+      ],
+      "dependsOn": [
+        "TASK-002"
+      ],
+      "files": [
+        "src/api/bookmarkController.ts"
+      ],
+      "status": "completed",
+      "testCaseIds": [
+        "TC-003"
+      ]
+    }
+  ]
+}

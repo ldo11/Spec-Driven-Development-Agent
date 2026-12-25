@@ -1,0 +1,12 @@
+{
+  "schemaVersion": "1.0",
+  "frozenAt": "2026-12-25T23:50:44.518Z",
+  "requirementsSha256": "28c49b13411c04b7b9954915fec6acd439e81ccd1ebc593e752fa1bdd31f5470",
+  "requirementIds": [
+    "REQ-001",
+    "REQ-002",
+    "REQ-003"
+  ],
+  "approvedBy": "demo-product-owner",
+  "changeHistory": []
+}

@@ -1,0 +1,55 @@
+{
+  "schemaVersion": "1.0",
+  "project": "Team Bookmark Vault",
+  "language": "en",
+  "prStrategy": "per-milestone",
+  "allowDestructiveMigration": false,
+  "defaultProvider": "mock",
+  "roleModels": {
+    "intake": {
+      "provider": "mock",
+      "model": "mock-deterministic-v1"
+    },
+    "product_owner": {
+      "provider": "mock",
+      "model": "mock-deterministic-v1"
+    },
+    "architect_dba": {
+      "provider": "mock",
+      "model": "mock-deterministic-v1"
+    },
+    "senior_qa_review": {
+      "provider": "mock",
+      "model": "mock-deterministic-v1"
+    },
+    "senior_dev": {
+      "provider": "mock",
+      "model": "mock-deterministic-v1"
+    },
+    "qa_automation": {
+      "provider": "mock",
+      "model": "mock-deterministic-v1"
+    },
+    "release_manager": {
+      "provider": "mock",
+      "model": "mock-deterministic-v1"
+    },
+    "qa_e2e": {
+      "provider": "mock",
+      "model": "mock-deterministic-v1"
+    }
+  },
+  "budget": {
+    "maxRunTokens": 500000,
+    "maxRunUsd": 5,
+    "maxPhaseTokens": 100000,
+    "maxPhaseUsd": 1.5
+  },
+  "limits": {
+    "maxClarificationRounds": 3,
+    "maxQaCycles": 3,
+    "maxCiFixes": 3,
+    "maxStagingDefectCycles": 2,
+    "maxFilesPerTask": 6
+  }
+}
