@@ -2,6 +2,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { createDefaultConfig, getConfigPath, loadConfig, saveConfig } from "../config.js";
 import { PHASE_LABELS } from "../i18n.js";
+import { verifyFreezeIntegrity } from "../phases/changeControl.js";
 import { resolveQualitySkillLayout, verifyVendorIntegrity } from "../quality/qualityBridge.js";
 import { assertNoSecrets } from "../security/guardrails.js";
 import type {
@@ -346,6 +347,15 @@ export function runDoctor(rootDir: string): DoctorReport {
       ? `Active source=${layout.source} (vendored ${vendorReport.manifest?.ref} @ ${vendorReport.manifest?.commit.slice(0, 7)})`
       : vendorReport.issues.join("; ")
   });
+
+  const freezeCheck = verifyFreezeIntegrity(rootDir);
+  if (freezeCheck.frozen) {
+    checks.push({
+      name: "requirements-freeze",
+      passed: freezeCheck.ok,
+      detail: freezeCheck.detail
+    });
+  }
 
   return {
     ok: checks.every((c) => c.passed),

@@ -1,6 +1,9 @@
 import { resolve } from "node:path";
 import { loadConfig } from "./config.js";
 import { t } from "./i18n.js";
+import { applyRequirementChange, freezeRequirements } from "./phases/changeControl.js";
+import { runPhase1Intake } from "./phases/phase1Intake.js";
+import { runPhase2ProductOwner } from "./phases/phase2Po.js";
 import {
   checkUpstreamSync,
   resolveQualitySkillLayout,
@@ -159,6 +162,60 @@ export async function runCli(argv: readonly string[], io: CliIo): Promise<number
         );
         return sync.inSync ? 0 : 1;
       }
+      return 0;
+    }
+
+    if (command === "intake") {
+      const answers: Record<string, string> = {};
+      if (flags.answers) {
+        const parsedAns = JSON.parse(flags.answers) as Record<string, string>;
+        Object.assign(answers, parsedAns);
+      }
+      const res = await runPhase1Intake(rootDir, {
+        ...(flags.idea ? { idea: flags.idea } : {}),
+        ...(Object.keys(answers).length > 0 ? { answers } : {})
+      });
+      io.stdout(
+        res.completed
+          ? `Phase 1 (Intake) COMPLETED: ${res.artifact.useCases.length} use case(s)`
+          : `Phase 1 (Intake) WAITING_FOR_HUMAN: ${res.artifact.ambiguities.filter((a) => !a.resolved).length} ambiguity(ies)`
+      );
+      return 0;
+    }
+
+    if (command === "po") {
+      const res = await runPhase2ProductOwner(rootDir);
+      io.stdout(
+        `Phase 2 (Product Owner) generated ${res.requirementCount} requirement(s); awaiting Gate (a) freeze`
+      );
+      return 0;
+    }
+
+    if (command === "freeze") {
+      const manifest = freezeRequirements(rootDir, {
+        ...(flags.by ? { approvedBy: flags.by } : {}),
+        ...(flags.note ? { note: flags.note } : {})
+      });
+      io.stdout(
+        `Gate (a) frozen: ${manifest.requirementIds.length} requirement(s) @ ${manifest.requirementsSha256.slice(0, 12)}`
+      );
+      return 0;
+    }
+
+    if (command === "change") {
+      if (!flags.req || !flags.summary) {
+        io.stderr("Usage: sdd change --req <REQ-ID> --summary <text> [--description <text>]");
+        return 1;
+      }
+      const impact = applyRequirementChange(rootDir, {
+        reqId: flags.req,
+        summary: flags.summary,
+        ...(flags.description ? { description: flags.description } : {}),
+        ...(flags.by ? { actor: flags.by } : {})
+      });
+      io.stdout(
+        `Updated ${impact.targetReqId} -> v${impact.newVersion}; impacted REQs: ${impact.impactedReqIds.join(", ")}`
+      );
       return 0;
     }
 
