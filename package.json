@@ -1,0 +1,50 @@
+{
+  "name": "spec-driven-development-agent",
+  "version": "0.1.0",
+  "description": "Spec-Driven Development Agent: 8-phase AI software engineering CLI & core library with deterministic QA gates, AST guardrails, and Quality-app-skill traceability.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Luat Do (ldo11)",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ldo11/Spec-Driven-Development-Agent.git"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "bin": {
+    "sdd": "./dist/cliEntry.js"
+  },
+  "files": [
+    "dist",
+    "schemas",
+    "templates",
+    "vendor",
+    "README.md",
+    "README.vi.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "ci": "npm run typecheck && npm run build && npm run test:coverage"
+  },
+  "dependencies": {
+    "typescript": "^5.7.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "@vitest/coverage-v8": "^5.1.2",
+    "vitest": "^5.1.2"
+  }
+}
