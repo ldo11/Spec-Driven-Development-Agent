@@ -1,0 +1,62 @@
+# Template only — zero live provisioning by SDD CLI.
+# Ephemeral Neon Postgres branch per PR + Prisma schema migration check + unit/diff-coverage + Quality-app-skill gates.
+name: PR CI & Ephemeral Neon Branch
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, closed]
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  neon_pr_verify:
+    if: github.event.action != 'closed'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Create ephemeral Neon DB branch for PR
+        id: create_branch
+        uses: neondatabase/create-branch-action@v5
+        with:
+          project_id: ${{ vars.NEON_PROJECT_ID }}
+          branch_name: pr-${{ github.event.number }}
+          api_key: ${{ secrets.NEON_API_KEY }}
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Apply Prisma migrations against ephemeral Neon branch
+        env:
+          DATABASE_URL: ${{ steps.create_branch.outputs.db_url }}
+        run: npx prisma migrate deploy
+
+      - name: Run unit tests, 100% diff coverage, and Quality-app-skill gates
+        env:
+          DATABASE_URL: ${{ steps.create_branch.outputs.db_url }}
+        run: |
+          npm run test:coverage
+          npx sdd doctor
+
+  neon_pr_cleanup:
+    if: github.event.action == 'closed'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Delete ephemeral Neon DB branch
+        uses: neondatabase/delete-branch-action@v3
+        with:
+          project_id: ${{ vars.NEON_PROJECT_ID }}
+          branch: pr-${{ github.event.number }}
+          api_key: ${{ secrets.NEON_API_KEY }}

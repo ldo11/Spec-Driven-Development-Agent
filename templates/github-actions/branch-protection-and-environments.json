@@ -1,0 +1,32 @@
+{
+  "description": "Native GitHub enforcement template for Human Gate (c) before-merge and Human Gate (d) before-prod",
+  "branchProtection": {
+    "branch": "main",
+    "gate": "c",
+    "requiredStatusChecks": {
+      "strict": true,
+      "contexts": ["neon_pr_verify"]
+    },
+    "requiredPullRequestReviews": {
+      "dismissStaleReviews": true,
+      "requireCodeOwnerReviews": true,
+      "requiredApprovingReviewCount": 1
+    },
+    "enforceAdmins": true,
+    "allowForcePushes": false,
+    "allowDeletions": false
+  },
+  "environments": {
+    "staging": {
+      "deploymentBranchPolicy": "main",
+      "requiredReviewers": []
+    },
+    "production": {
+      "gate": "d",
+      "deploymentBranchPolicy": "main",
+      "waitTimerMinutes": 0,
+      "preventSelfReview": false,
+      "requiredReviewers": ["OWNER_OR_RELEASE_APPROVER"]
+    }
+  }
+}
