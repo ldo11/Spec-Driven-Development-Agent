@@ -10,6 +10,8 @@ import {
   getQaReviewPath,
   runPhase4QaReview
 } from "./phases/phase4QaReview.js";
+import { runPhase5SeniorDev } from "./phases/phase5SeniorDev.js";
+import { runPhase6QaAutomation } from "./phases/phase6QaAutomation.js";
 import { existsSync } from "node:fs";
 import {
   checkUpstreamSync,
@@ -252,6 +254,26 @@ export async function runCli(argv: readonly string[], io: CliIo): Promise<number
         `Phase 4 (Senior QA Review) verdict=${res.review.verdict} (${res.testCaseCount} test case(s))`
       );
       return res.approved ? 0 : 1;
+    }
+
+    if (command === "implement") {
+      const res = await runPhase5SeniorDev(rootDir, {
+        autoCommitTasks: flags.commit === "true"
+      });
+      io.stdout(
+        `Phase 5 (Senior Dev) COMPLETED: ${res.completedTasks.length} task(s), ${res.codeGraph.nodes.length} AST node(s)`
+      );
+      return 0;
+    }
+
+    if (command === "qa-auto") {
+      const res = await runPhase6QaAutomation(rootDir);
+      io.stdout(
+        res.completed
+          ? `Phase 6 (QA Automation) COMPLETED in ${res.cyclesUsed} cycle(s): ${res.matrixPath}`
+          : `Phase 6 (QA Automation) WAITING_FOR_HUMAN after ${res.cyclesUsed} cycle(s): ${res.failureReason}`
+      );
+      return res.completed ? 0 : 1;
     }
 
     io.stderr(`${t(lang, "unknownCommand")}: ${command}`);
