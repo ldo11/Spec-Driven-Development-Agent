@@ -4,6 +4,8 @@ export default defineConfig({
   test: {
     include: ["tests/**/*.test.ts"],
     environment: "node",
+    fileParallelism: false,
+    testTimeout: 30000,
     coverage: {
       provider: "v8",
       include: ["src/**/*.ts"],

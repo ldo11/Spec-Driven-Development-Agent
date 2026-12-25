@@ -4,6 +4,13 @@ import { t } from "./i18n.js";
 import { applyRequirementChange, freezeRequirements } from "./phases/changeControl.js";
 import { runPhase1Intake } from "./phases/phase1Intake.js";
 import { runPhase2ProductOwner } from "./phases/phase2Po.js";
+import { runPhase3ArchitectDba } from "./phases/phase3ArchitectDba.js";
+import {
+  approveDesignGateB,
+  getQaReviewPath,
+  runPhase4QaReview
+} from "./phases/phase4QaReview.js";
+import { existsSync } from "node:fs";
 import {
   checkUpstreamSync,
   resolveQualitySkillLayout,
@@ -138,7 +145,14 @@ export async function runCli(argv: readonly string[], io: CliIo): Promise<number
         io.stderr("Expected gate identifier: a, b, c, or d");
         return 1;
       }
-      approveHumanGate(rootDir, gateId, flags.by ?? "human-reviewer", flags.note);
+      if (gateId === "b" && existsSync(getQaReviewPath(rootDir))) {
+        approveDesignGateB(rootDir, {
+          ...(flags.by ? { approvedBy: flags.by } : {}),
+          ...(flags.note ? { note: flags.note } : {})
+        });
+      } else {
+        approveHumanGate(rootDir, gateId, flags.by ?? "human-reviewer", flags.note);
+      }
       io.stdout(`${t(lang, "gateApproved")}: (${gateId})`);
       return 0;
     }
@@ -217,6 +231,27 @@ export async function runCli(argv: readonly string[], io: CliIo): Promise<number
         `Updated ${impact.targetReqId} -> v${impact.newVersion}; impacted REQs: ${impact.impactedReqIds.join(", ")}`
       );
       return 0;
+    }
+
+    if (command === "design") {
+      const res = await runPhase3ArchitectDba(rootDir, {
+        ...(flags["allow-destructive-migration"] === "true"
+          ? { allowDestructiveMigration: true }
+          : {}),
+        ...(flags["confirm-backup"] === "true" ? { manualBackupConfirmed: true } : {})
+      });
+      io.stdout(
+        `Phase 3 (Architect & DBA) COMPLETED: ${res.architecture.components.length} component(s), ${res.tasks.tasks.length} task(s)`
+      );
+      return 0;
+    }
+
+    if (command === "qa-review") {
+      const res = await runPhase4QaReview(rootDir);
+      io.stdout(
+        `Phase 4 (Senior QA Review) verdict=${res.review.verdict} (${res.testCaseCount} test case(s))`
+      );
+      return res.approved ? 0 : 1;
     }
 
     io.stderr(`${t(lang, "unknownCommand")}: ${command}`);
